@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Fussy Child Eaters App</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #fff8f0;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            padding: 50px;
+        }
+        .container {
+            background-color: #fff;
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            width: 400px;
+        }
+        h1 {
+            text-align: center;
+            color: #ff6f61;
+        }
+        label {
+            font-weight: bold;
+            margin-top: 10px;
+            display: block;
+        }
+        .checkbox-group, .dislike-group {
+            margin-bottom: 15px;
+        }
+        .checkbox-group input, .dislike-group input {
+            margin-right: 5px;
+        }
+        select, button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+        button {
+            background-color: #ff6f61;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #ff4a3a;
+        }
+        .recipes {
+            margin-top: 20px;
+        }
+        .recipes ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        .recipes li {
+            background-color: #fff2e6;
+            margin-bottom: 8px;
+            padding: 8px 12px;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Fussy Child Eaters</h1>
+        <form id="recipeForm">
+            <label>Likes:</label>
+            <div class="checkbox-group">
+                <input type="checkbox" name="likes" value="cheese"> Cheese
+                <input type="checkbox" name="likes" value="sweet"> Sweet
+                <input type="checkbox" name="likes" value="chicken"> Chicken
+                <input type="checkbox" name="likes" value="pancakes"> Pancakes
+            </div>
+
+            <label>Dislikes:</label>
+            <div class="dislike-group">
+                <input type="checkbox" name="dislikes" value="broccoli"> Broccoli
+                <input type="checkbox" name="dislikes" value="spinach"> Spinach
+            </div>
+
+            <label>Meal:</label>
+            <select name="meal">
+                <option value="any">Any</option>
+                <option value="breakfast">Breakfast</option>
+                <option value="lunch">Lunch</option>
+                <option value="dinner">Dinner</option>
+                <option value="snack">Snack</option>
+            </select>
+
+            <button type="submit">Get Recipes</button>
+        </form>
+
+        <div class="recipes">
+            <h2>Suggested Recipes:</h2>
+            <ul id="recipeList">
+                <!-- Recipes will appear here -->
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const recipes = [
+            {name: "Cheesy Veggie Pasta", likes: ["cheese"], dislikes: ["broccoli"], meal: "lunch"},
+            {name: "Fruit Smoothie", likes: ["sweet"], dislikes: [], meal: "snack"},
+            {name: "Chicken Nuggets", likes: ["chicken"], dislikes: [], meal: "dinner"},
+            {name: "Veggie Pancakes", likes: ["pancakes"], dislikes: ["spinach"], meal: "breakfast"},
+            {name: "Cheese Omelette", likes: ["cheese"], dislikes: [], meal: "breakfast"}
+        ];
+
+        const form = document.getElementById("recipeForm");
+        const recipeList = document.getElementById("recipeList");
+
+        form.addEventListener("submit", function(e) {
+            e.preventDefault();
+
+            const selectedLikes = Array.from(form.querySelectorAll('input[name="likes"]:checked')).map(cb => cb.value);
+            const selectedDislikes = Array.from(form.querySelectorAll('input[name="dislikes"]:checked')).map(cb => cb.value);
+            const selectedMeal = form.querySelector('select[name="meal"]').value;
+
+            const filtered = recipes.filter(r => {
+                const likeMatch = selectedLikes.every(like => r.likes.includes(like));
+                const dislikeMatch = selectedDislikes.every(dislike => !r.dislikes.includes(dislike));
+                const mealMatch = (selectedMeal === "any" || r.meal === selectedMeal);
+                return likeMatch && dislikeMatch && mealMatch;
+            });
+
+            // Clear previous list
+            recipeList.innerHTML = "";
+
+            if(filtered.length === 0) {
+                recipeList.innerHTML = "<li>No recipes found.</li>";
+            } else {
+                filtered.forEach(r => {
+                    const li = document.createElement("li");
+                    li.textContent = r.name;
+                    recipeList.appendChild(li);
+                });
+            }
+        });
+    </script>
+</body>
+</html>
